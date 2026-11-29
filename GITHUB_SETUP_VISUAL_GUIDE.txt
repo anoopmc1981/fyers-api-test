@@ -1,0 +1,417 @@
+================================================================================
+        GITHUB ACTIONS + OAUTH2 SETUP - VISUAL GUIDE
+================================================================================
+
+PROJECT: Fyers API Test Suite with GitHub Actions
+STATUS: Ready to Deploy
+TIME: 5 minutes to setup
+
+================================================================================
+                          STEP 1: GET CREDENTIALS
+================================================================================
+
+Fyers Dashboard
+  https://trade.fyers.in/dashboard
+       ↓
+Login with Email + Password
+       ↓
+Navigate to Developer Settings / API Console
+       ↓
+Find Your App
+       ↓
+Copy These Values:
+  ✅ App ID (Client ID)         → a1b2c3d4e5f6g7h8i9j0
+  ✅ Secret ID (Client Secret)  → s1e2c3r4e5t6i7d8h9e0
+  ✅ Redirect URL               → http://localhost:8080/callback
+
+================================================================================
+                       STEP 2: CONFIGURE REDIRECT URL
+================================================================================
+
+In Fyers Dashboard (same app settings):
+
+Authorized Redirect URLs field:
+  ┌─────────────────────────────────────────┐
+  │ http://localhost:8080/callback          │
+  │ http://localhost:8080                   │
+  │ http://localhost:3000/auth/callback     │
+  └─────────────────────────────────────────┘
+
+✅ Save Changes
+
+Expected: "✅ Redirect URLs updated successfully"
+
+================================================================================
+                    STEP 3: ADD GITHUB SECRETS
+================================================================================
+
+GitHub Repository Settings:
+
+Path: Settings → Secrets and variables → Actions
+
+Add These Secrets:
+
+┌─────────────────────────────────────────────────────────────┐
+│ Secret 1: FYERS_APP_ID                                      │
+├─────────────────────────────────────────────────────────────┤
+│ Name:  FYERS_APP_ID                                         │
+│ Value: a1b2c3d4e5f6g7h8i9j0                                 │
+└─────────────────────────────────────────────────────────────┘
+
+┌─────────────────────────────────────────────────────────────┐
+│ Secret 2: FYERS_SECRET_ID                                   │
+├─────────────────────────────────────────────────────────────┤
+│ Name:  FYERS_SECRET_ID                                      │
+│ Value: s1e2c3r4e5t6i7d8h9e0                                 │
+└─────────────────────────────────────────────────────────────┘
+
+┌─────────────────────────────────────────────────────────────┐
+│ Secret 3: FYERS_REDIRECT_URL                                │
+├─────────────────────────────────────────────────────────────┤
+│ Name:  FYERS_REDIRECT_URL                                   │
+│ Value: http://localhost:8080/callback                       │
+└─────────────────────────────────────────────────────────────┘
+
+Verify in GitHub:
+
+  ✅ FYERS_APP_ID
+  ✅ FYERS_SECRET_ID
+  ✅ FYERS_REDIRECT_URL
+
+================================================================================
+                      STEP 4: PUSH TO GITHUB
+================================================================================
+
+Local Repository:
+
+git add .github/workflows/fyers-api-tests.yml
+git add fyers-api-test/fyers_client.py
+git add fyers-api-test/.env.example
+git commit -m "feat: add GitHub Actions with OAuth2"
+git push origin main
+
+================================================================================
+                      STEP 5: GITHUB ACTIONS RUNS
+================================================================================
+
+GitHub Repository:
+
+Actions Tab
+      ↓
+"Fyers API Tests" workflow
+      ↓
+Latest run: Status badge
+
+RUNNING:
+  ⏳ Checkout code
+  ⏳ Set up Python 3.10
+  ⏳ Install dependencies
+  ⏳ Run diagnostic check
+  ⏳ Run Fyers API tests
+  ⏳ Upload test results
+
+COMPLETED:
+  ✅ Checkout code
+  ✅ Set up Python 3.10
+  ✅ Install dependencies
+  ✅ Run diagnostic check
+  ✅ Run Fyers API tests
+  ✅ Upload test results
+  ✅ Create test summary
+  
+  🎉 ALL TESTS PASSED!
+
+================================================================================
+                     STEP 6: DOWNLOAD TEST RESULTS
+================================================================================
+
+GitHub Actions Artifacts:
+
+Workflow Run → Artifacts
+      ↓
+fyers-test-results.zip
+      ↓
+Extract:
+  ✅ live_quotes.json
+  ✅ market_symbols.json
+  ✅ historical_daily_NSE:SBIN-EQ.csv
+  ✅ historical_hourly_NSE:SBIN-EQ.csv
+
+================================================================================
+                      OAUTH2 AUTHENTICATION FLOW
+================================================================================
+
+Automatic OAuth2 Flow (GitHub Actions):
+
+1. GitHub Actions Starts
+   ├─ Read FYERS_APP_ID from Secret
+   ├─ Read FYERS_SECRET_ID from Secret
+   └─ Read FYERS_REDIRECT_URL from Secret
+
+2. Create Client
+   ├─ Initialize: FyersClient(app_id, secret_id)
+   └─ Status: OAuth2 mode activated
+
+3. Code Automatically Handles
+   ├─ Authentication (using App ID + Secret)
+   └─ API calls (using obtained token)
+
+4. Result
+   ├─ ✅ Tests pass
+   ├─ ✅ Results uploaded
+   └─ ✅ Ready for ADR Scanner
+
+================================================================================
+                      SECRETS IN GITHUB ACTIONS
+================================================================================
+
+GitHub UI:
+  Settings → Secrets and variables → Actions
+       ↓
+  View: ✅ FYERS_APP_ID (shown as •••••)
+        ✅ FYERS_SECRET_ID (shown as •••••)
+        ✅ FYERS_REDIRECT_URL (shown as •••••)
+
+Workflow File (.github/workflows/fyers-api-tests.yml):
+  env:
+    FYERS_APP_ID: ${{ secrets.FYERS_APP_ID }}
+    FYERS_SECRET_ID: ${{ secrets.FYERS_SECRET_ID }}
+    FYERS_REDIRECT_URL: ${{ secrets.FYERS_REDIRECT_URL }}
+
+Code (fyers_client.py):
+  app_id = os.getenv('FYERS_APP_ID')
+  secret_id = os.getenv('FYERS_SECRET_ID')
+  redirect_url = os.getenv('FYERS_REDIRECT_URL')
+
+Security:
+  ✅ Secrets never logged
+  ✅ Secrets never displayed
+  ✅ Encrypted in GitHub
+  ✅ Available only to workflows
+
+================================================================================
+                      REDIRECT URL CONFIGURATION
+================================================================================
+
+What is Redirect URL?
+
+  User Authenticates
+        ↓
+  Fyers validates redirect URL
+        ↓
+  Fyers redirects to YOUR URL
+        ↓
+  Your app receives auth code
+        ↓
+  Your app exchanges code for token
+        ↓
+  ✅ Authenticated!
+
+Configuration Location:
+
+  Fyers Dashboard
+  ├─ Your App Settings
+  └─ Authorized Redirect URLs
+     ├─ http://localhost:8080/callback
+     ├─ http://localhost:3000/auth
+     └─ https://production.com/callback
+
+Important:
+
+  ✅ MUST match exactly
+  ✅ Case-sensitive
+  ✅ Protocol matters (http vs https)
+  ✅ Port matters
+  ✅ Path matters
+
+================================================================================
+                      SCHEDULE SETTINGS
+================================================================================
+
+Default Schedule (in workflow):
+
+  On Push:
+    ├─ main branch → Trigger
+    ├─ develop branch → Trigger
+    └─ master branch → Trigger
+
+  On Pull Request:
+    └─ To main branch → Trigger
+
+  Scheduled:
+    └─ 0 9 * * 1-5  (9 AM UTC, Mon-Fri)
+
+Modify Schedule:
+
+  Edit: .github/workflows/fyers-api-tests.yml
+
+  Example Schedules:
+    0 9 * * 1-5     # 9 AM every weekday
+    0 10 * * *      # 10 AM daily
+    0 */6 * * *     # Every 6 hours
+    0 0 * * 0       # Sunday at midnight
+
+================================================================================
+                      MANUAL WORKFLOW TRIGGER
+================================================================================
+
+GitHub UI:
+
+  Actions Tab
+     ↓
+  Fyers API Tests (workflow)
+     ↓
+  "Run workflow" dropdown
+     ↓
+  Select Branch (main)
+     ↓
+  "Run workflow" button
+     ↓
+  Workflow starts immediately ✅
+
+Command Line (gh CLI):
+
+  gh workflow run fyers-api-tests.yml -b main
+
+================================================================================
+                      TROUBLESHOOTING QUICK MAP
+================================================================================
+
+Problem                          Solution
+─────────────────────────────────────────────────────────────
+Workflow not running            → Check repo settings
+                                → Workflow file exists?
+                                → Push to main?
+
+Missing FYERS_SECRET_ID         → Add secret to GitHub
+                                → Check exact name
+                                → Wait 1-2 minutes
+
+API connection failed           → Verify credentials
+                                → Check redirect URL
+                                → Internet connection?
+
+Test results not uploaded       → Tests failed?
+                                → Check logs
+                                → Artifact retention?
+
+Secrets not found in log        → Expected!
+                                → GitHub masks secrets
+                                → Check GitHub UI
+
+═══════════════════════════════════════════════════════════════════════════════
+
+                      QUICK SETUP CHECKLIST
+═══════════════════════════════════════════════════════════════════════════════
+
+Setup Phase:
+  □ Get Fyers credentials (App ID, Secret ID)
+  □ Configure Redirect URL in Fyers
+  □ Add GitHub Secrets (3 secrets)
+  □ Verify secrets listed in GitHub
+
+Code Phase:
+  □ Code updated with OAuth2 support
+  □ Workflow file exists (.github/workflows/...)
+  □ Files committed to repo
+  □ Pushed to main branch
+
+Test Phase:
+  □ Workflow starts automatically
+  □ All steps complete successfully
+  □ Tests pass (6/6 ✅)
+  □ Artifacts uploaded
+
+Verification Phase:
+  □ Check Actions tab
+  □ Download test results
+  □ Review test output
+  □ Ready for ADR Scanner integration
+
+═══════════════════════════════════════════════════════════════════════════════
+
+                          NEXT STEPS
+═══════════════════════════════════════════════════════════════════════════════
+
+NOW (5 minutes):
+  1. Add GitHub Secrets
+  2. Configure Redirect URL
+  3. Push to main branch
+  4. Check Actions tab
+
+NEXT (15 minutes):
+  1. Read documentation
+  2. Monitor test runs
+  3. Download results
+  4. Verify everything works
+
+LATER (1-2 hours):
+  1. Integrate with ADR Scanner
+  2. Test with live API
+  3. Deploy to production
+
+═══════════════════════════════════════════════════════════════════════════════
+
+                       AUTHENTICATION METHODS
+═══════════════════════════════════════════════════════════════════════════════
+
+Method 1: Bearer Token (Simple)
+  Setup:  Add FYERS_ACCESS_TOKEN secret
+  Usage:  get_fyers_client()
+  Best for: Local testing
+  
+Method 2: OAuth2 (Recommended for CI/CD)
+  Setup:  Add FYERS_APP_ID + FYERS_SECRET_ID secrets
+  Usage:  get_fyers_client()
+  Best for: GitHub Actions, automation
+
+Method 3: Explicit Parameters
+  Setup:  Pass credentials directly
+  Usage:  get_fyers_client(app_id=..., secret_id=...)
+  Best for: Custom scenarios
+
+Code automatically chooses the best method!
+
+═══════════════════════════════════════════════════════════════════════════════
+
+                      KEY INFORMATION
+═══════════════════════════════════════════════════════════════════════════════
+
+GitHub Secrets Location:
+  → https://github.com/YOUR_REPO/settings/secrets/actions
+
+Fyers Dashboard:
+  → https://trade.fyers.in/dashboard
+
+Fyers API Docs:
+  → https://docs.fyers.in/oauth2
+
+GitHub Actions Docs:
+  → https://docs.github.com/en/actions
+
+═══════════════════════════════════════════════════════════════════════════════
+
+                      YOU'RE ALL SET! 🚀
+═══════════════════════════════════════════════════════════════════════════════
+
+This setup enables:
+  ✅ Automated testing on GitHub Actions
+  ✅ Secure OAuth2 authentication
+  ✅ No credential storage issues
+  ✅ Scheduled test runs
+  ✅ Artifact uploads
+  ✅ Production-ready CI/CD
+
+Time to deploy: 5 minutes
+Time to first test run: ~1 minute after push
+Time to integration: 1-2 hours
+
+Ready? Start with GITHUB_SECRETS_QUICK_SETUP.md
+
+═══════════════════════════════════════════════════════════════════════════════
+
+Created: 2024-01-20
+Version: 1.0
+Status: ✅ READY FOR DEPLOYMENT
+
+═══════════════════════════════════════════════════════════════════════════════
